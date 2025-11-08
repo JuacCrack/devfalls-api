@@ -1,0 +1,67 @@
+[
+  {
+    "path": "/api/login",
+    "method": "POST",
+    "request": {
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "params": {},
+      "body": {
+        "user": "^.*$",
+        "password": "^.*$"
+      }
+    },
+    "execute": {
+      "@login": {
+        "db": ["devfalls", "CALL login('{{user}}', '{{password}}')"]
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "result": "{{@login.result}}"
+      }
+    }
+  },
+  {
+    "path": "/api/gemini",
+    "method": "POST",
+    "request": {
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "params": {},
+      "body": {
+        "inputText": "^.*$"
+      }
+    },
+    "execute": {
+      "@consultaGemini": {
+        "rest": [
+          "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:streamGenerateContent?key=AIzaSyDVLbl1scUV9fyrHLx3zt8vpSXpeYUr2vo",
+          {
+            "method": "POST",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "body": {
+              "contents": [
+                {
+                  "role": "user",
+                  "parts": [{ "text": "{{inputText}}" }]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "result": "{{@consultaGemini._root.0.candidates.0.content.parts.0.text}}"
+      }
+    }
+  }
+]
